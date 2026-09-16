@@ -13,7 +13,7 @@ namespace RoslynNavigator;
 public static class Cli
 {
     private const string Usage = """
-        roslyn-navigator — Roslyn symbol navigation for the DiAS solution.
+        roslyn-navigator - Roslyn symbol navigation for the DiAS solution.
 
           roslyn-navigator                                  Run as an MCP (stdio) server.
           roslyn-navigator batch [opts]                     Drain a JSON-Lines request stream.
@@ -22,7 +22,7 @@ public static class Cli
           roslyn-navigator --help
 
         Options:
-          --solution, -s <path>   Solution to load (default C:\\git\\iap\\Source\\IAP.slnx).
+          --solution, -s <path>   Solution to load (default C:\git\iap\Source\IAP.slnx).
           --in <path>             batch: request file (default stdin).
           --out <path>            batch: response file (default stdout).
 
@@ -33,7 +33,7 @@ public static class Cli
                get_type_hierarchy, get_public_api, search_symbols
                (CLI also accepts the kebab-case spelling, e.g. find-references)
 
-        Exit codes: 0 ok · 1 workspace load failed · 2 one or more requests failed.
+        Exit codes: 0 ok | 1 workspace load failed | 2 one or more requests failed.
         """;
 
     /// <summary>The server is purpose-built for DiAS; override with --solution.</summary>

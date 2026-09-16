@@ -19,6 +19,7 @@ Agents burn tokens reading whole files to answer questions the compiler already 
 | `find_implementations` | What implements this interface / derives from this base? Includes indirect inheritance. | `interfaceName` |
 | `get_type_hierarchy` | Base chain, implemented interfaces, and derived types in one call. | `typeName` |
 | `get_public_api` | A type's public surface without reading the source file. | `typeName` |
+| `enclosing_member` | Which member contains these lines? Turns `find_references` hits (file+line only) into something `find_callers` can walk. Lines are batched per file. | `file`, `lines` |
 
 File paths are relativized to the solution directory.
 

@@ -30,7 +30,7 @@ public static class Cli
         Batch response line: {"id":"1","ok":true,"result":{...}}  |  {"id":"1","ok":false,"error":"..."}
 
         Tools: find_symbol, find_references, find_callers, find_implementations,
-               get_type_hierarchy, get_public_api, search_symbols
+               get_type_hierarchy, get_public_api, search_symbols, enclosing_member
                (CLI also accepts the kebab-case spelling, e.g. find-references)
 
         Exit codes: 0 ok | 1 workspace load failed | 2 one or more requests failed.
@@ -203,7 +203,7 @@ public static class Cli
         var expected = new[]
         {
             "find_symbol", "find_references", "find_callers", "find_implementations",
-            "get_type_hierarchy", "get_public_api", "search_symbols"
+            "get_type_hierarchy", "get_public_api", "search_symbols", "enclosing_member"
         };
         var missing = expected.Where(t => !Tools.ContainsKey(t)).ToList();
         if (missing.Count > 0)

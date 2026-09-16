@@ -9,9 +9,11 @@ using RoslynNavigator;
 // here), which loads both net8.0 and net10.0 projects via downlevel targeting packs.
 MSBuildLocator.RegisterDefaults();
 
-// The server is purpose-built for the DiAS solution and is registered project-scoped
-// in C:\git\iap-claude. Default target is the IAP solution; override with --solution.
-const string defaultSolution = @"C:\git\iap\Source\IAP.slnx";
+// A recognised verb selects the CLI; anything else (including no args) keeps the
+// existing MCP host behaviour, which the .mcp.json registration in C:\git\iap-claude
+// depends on.
+if (args.Length > 0 && Cli.IsCliVerb(args[0]))
+    return await Cli.RunAsync(args);
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -28,10 +30,11 @@ builder.Services.AddMcpServer()
     .WithStdioServerTransport()
     .WithToolsFromAssembly();
 
-WorkspaceInitializer.SolutionPath = ResolveSolutionArg(args) ?? defaultSolution;
+WorkspaceInitializer.SolutionPath = ResolveSolutionArg(args) ?? Cli.DefaultSolution;
 
 var app = builder.Build();
 await app.RunAsync();
+return 0;
 
 static string? ResolveSolutionArg(string[] args)
 {

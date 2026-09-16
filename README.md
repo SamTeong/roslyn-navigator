@@ -63,6 +63,49 @@ Register with an MCP client over stdio:
 
 All logging goes to **stderr**. stdout is the JSON-RPC channel — a single stray `Console.WriteLine` corrupts the protocol stream.
 
+## CLI mode
+
+The same tools are reachable without MCP, for scripts that need deterministic,
+repeatable lookups. A recognised verb as the first argument selects the CLI;
+with no verb the process is the MCP server exactly as before.
+
+Loading a large solution costs minutes, so the CLI is **batch-first**: one
+process, one workspace load, a whole request stream.
+
+```bash
+roslyn-navigator batch --solution C:\path\to\Your.slnx --in reqs.jsonl --out res.jsonl
+```
+
+`--in` defaults to stdin and `--out` to stdout. One JSON-Lines request per line:
+
+```json
+{"id":"1","tool":"find_references","args":{"symbolName":"ClientBook","maxResults":50}}
+```
+
+and one response per request, in order:
+
+```json
+{"id":"1","ok":true,"result":{"h":["kind","file","line"],"r":[["invocation","...",97]],"n":1}}
+{"id":"2","ok":false,"error":"unknown tool 'bogus'"}
+```
+
+A failed request never kills the batch. `args` keys are the tool's parameter
+names (see the table above), matched case-insensitively; omitted optional
+parameters take their declared defaults.
+
+For manual use there is a single-shot form, which pays the full load for one
+query:
+
+```bash
+roslyn-navigator find-references --symbolName ClientBook
+```
+
+Tool names accept both the `find_references` and `find-references` spellings.
+`roslyn-navigator --help` prints usage; `roslyn-navigator selftest` checks tool
+discovery, argument binding and dispatch without loading a solution.
+
+Exit codes: `0` all ok · `1` workspace load failed · `2` one or more requests failed.
+
 ### Deployment note
 
 MSBuildLocator rules out a single-file binary, and a live MCP instance holds a lock on the source `bin`, so `dotnet publish` straight over a running server fails. Deploy by stopping running instances, building, then copying the framework-dependent output to the path your MCP config points at.

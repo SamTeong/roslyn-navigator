@@ -47,8 +47,14 @@ public static class SymbolResolver
 
         if (file is not null)
         {
+            // Match on whole path segments and a single separator flavour: a raw
+            // EndsWith takes 'ViewAsUserSelectionDtoFactory.cs' as a match for
+            // 'IViewAsUserSelectionDtoFactory.cs', and misses a caller-supplied
+            // 'a/b/C.cs' against the workspace's 'a\b\C.cs'.
+            var want = "/" + file.Replace('\\', '/').Trim('/');
             var byFile = symbols.Where(s => s.DeclaringSyntaxReferences.Any(r =>
-                r.SyntaxTree.FilePath.EndsWith(file, StringComparison.OrdinalIgnoreCase))).ToList();
+                ("/" + r.SyntaxTree.FilePath.Replace('\\', '/'))
+                    .EndsWith(want, StringComparison.OrdinalIgnoreCase))).ToList();
 
             if (byFile.Count == 1) return byFile[0];
             if (byFile.Count > 1 && line.HasValue)
